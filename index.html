@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dein Lernzettel – Individuelle Lernzettel</title>
+  <style>
+    :root {
+      --bg: #fffaf7;
+      --surface: #ffffff;
+      --ink: #1e2430;
+      --muted: #5a6270;
+      --pink: #e44a96;
+      --pink-soft: #fde8f2;
+      --mint: #e8f8f3;
+      --mint-border: #bfe8da;
+      --purple: #6c5ce7;
+      --purple-soft: #f1efff;
+      --yellow: #fff8e3;
+      --yellow-border: #f3df9b;
+      --border: #ecdbe6;
+      --shadow: 0 10px 28px rgba(30, 36, 48, 0.07);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 250, 247, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1.15rem;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--purple), var(--pink));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      box-shadow: 0 6px 14px rgba(108, 92, 231, 0.22);
+    }
+    .brand span.accent { color: var(--pink); }
+
+    nav.desktop-nav {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+    nav.desktop-nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+    nav.desktop-nav a:hover { color: var(--pink); }
+
+    .menu-btn {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 1.2rem;
+      cursor: pointer;
+    }
+
+    .mobile-drawer {
+      display: none;
+      padding: 12px 18px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .mobile-drawer.open { display: flex; flex-direction: column; gap: 10px; }
+    .mobile-drawer a {
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+      padding: 6px 0;
+    }
+
+    /* Layout */
+    main {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 24px 18px 64px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--pink-soft);
+      color: #b8256c;
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+
+    h1 {
+      margin: 14px 0 10px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      line-height: 1.15;
+    }
+    h2 {
+      margin: 0 0 10px;
+      font-size: 1.45rem;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+    p { margin: 0 0 12px; color: var(--muted); }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--pink), #c9347d);
+      color: #fff;
+    }
+    .btn-secondary {
+      background: var(--purple-soft);
+      color: var(--purple);
+      border-color: #dcd6ff;
+    }
+
+    /* Profile */
+    .profile-box {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: #fdf7fb;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      flex: 0 0 64px;
+      background: linear-gradient(135deg, var(--pink), var(--purple));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+    }
+
+    /* Subjects & Prices */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .subject-card {
+      border-radius: 18px;
+      padding: 20px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .subject-card.mint { background: var(--mint); border-color: var(--mint-border); }
+    .subject-card.purple { background: var(--purple-soft); border-color: #dcd6ff; }
+    .subject-card ul { margin: 8px 0 14px; padding-left: 18px; color: var(--ink); }
+    .subject-card li { margin-bottom: 5px; }
+    .price-tag {
+      display: inline-block;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .summary-item {
+      background: var(--yellow);
+      border: 1px solid var(--yellow-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      font-weight: 600;
+    }
+
+    /* 3 Steps */
+    .steps { display: grid; gap: 12px; margin-top: 12px; }
+    .step {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      background: var(--yellow);
+      border: 1px solid var(--yellow-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      flex: 0 0 28px;
+      background: var(--purple);
+      color: #fff;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      font-size: 0.9rem;
+    }
+
+    /* Example Preview */
+    .preview-banner {
+      background: linear-gradient(135deg, var(--purple), #8c7ae6);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      font-weight: 700;
+    }
+    .callout {
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-top: 12px;
+    }
+    .callout.tip { background: var(--yellow); border: 1px solid var(--yellow-border); }
+    .callout.warn { background: #fff0f3; border: 1px solid #f7c6d0; }
+
+    /* Conditions & Legal */
+    details {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fff;
+      margin-top: 10px;
+    }
+    summary { cursor: pointer; font-weight: 700; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 20px 18px 40px;
+    }
+
+    @media (max-width: 760px) {
+      nav.desktop-nav { display: none; }
+      .menu-btn { display: inline-flex; }
+      .hero-grid, .grid-2 { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <a class="brand" href="#top">
+        <span class="brand-badge">📘</span>
+        <span>Dein <span class="accent">Lernzettel</span></span>
+      </a>
+      <nav class="desktop-nav">
+        <a href="#ueber-mich">Über mich</a>
+        <a href="#faecher">Fächer &amp; Preise</a>
+        <a href="#beispiel">Beispiel</a>
+        <a href="#anfrage">Anfrage</a>
+        <a href="#rechtliches">Rechtliches</a>
+      </nav>
+      <button class="menu-btn" id="menuBtn" aria-label="Menü öffnen">☰</button>
+    </div>
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#ueber-mich">Über mich</a>
+      <a href="#faecher">Fächer &amp; Preise</a>
+      <a href="#beispiel">Beispiel</a>
+      <a href="#anfrage">Anfrage</a>
+      <a href="#rechtliches">Rechtliches</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="card hero-grid">
+      <div>
+        <span class="pill">♥ Individuell &amp; übersichtlich</span>
+        <h1>Lernzettel, die du wirklich verstehst.</h1>
+        <p>
+          Schreib mir einfach – ich freue mich auf dich! Du bist dir noch unsicher, ob dein Thema passt,
+          oder möchtest vorab kurz etwas fragen? Gar kein Problem! Schreib mir ganz unverbindlich –
+          ich helfe dir wirklich gerne weiter.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn-primary" href="mailto:deinlernzettel@gmx.de?subject=Lernzettel-Anfrage">
+            Direkt per E-Mail anfragen
+          </a>
+          <a class="btn btn-secondary" href="#faecher">Fächer &amp; Preise ansehen</a>
+        </div>
+      </div>
+
+      <div class="profile-box" id="ueber-mich">
+        <div class="avatar">R</div>
+        <div>
+          <span class="pill" style="margin-bottom:6px;">Über mich</span>
+          <h3>Rukiye · Dein Lernzettel</h3>
+          <p style="margin-bottom:6px;">
+            Biomedizin &amp; Molekularbiologie im Hintergrund – mit Liebe für klare Strukturen,
+            Merksätze und Klausur-Fallen.
+          </p>
+          <p style="margin:0; font-size:0.9rem;">
+            <strong>Konditionen:</strong> Vorkasse · ca. 5 Tage Bearbeitungszeit · Bestellungen bis 15 Uhr
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="faecher">
+      <span class="pill">Übersicht</span>
+      <h2 style="margin-top:10px;">Fächer &amp; Preise</h2>
+      <p>Klare Festpreise – auf Wunsch auch mit Foto deines Inhaltsverzeichnisses oder deiner Notizen.</p>
+
+      <div class="grid-2">
+        <div class="subject-card mint">
+          <h3>🔬 Naturwissenschaften &amp; Medizin</h3>
+          <ul>
+            <li><strong>Biologie</strong> (mein Herzensfach!) – <strong>20,00 €</strong></li>
+            <li><strong>Medizin</strong> – <strong>20,00 €</strong></li>
+            <li><strong>Chemie</strong> – <strong>15,95 €</strong></li>
+            <li><strong>Physik</strong> – <strong>15,95 €</strong></li>
+            <li><strong>Mathe</strong> – <strong>15,95 €</strong></li>
+          </ul>
+          <span class="price-tag">20,00 € Bio/Med · 15,95 € MINT</span>
+        </div>
+
+        <div class="subject-card purple">
+          <h3>✍️ Sprachen &amp; weitere Fächer</h3>
+          <ul>
+            <li><strong>Deutsch</strong> (Textsorten, Stilmittel, Epochen)</li>
+            <li><strong>Weitere Fächer</strong> (auf Anfrage) – <strong>14,95 €</strong></li>
+          </ul>
+          <span class="price-tag">Weitere Fächer: 14,95 €</span>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-item">🧬 20,00 € Festpreis für Biologie &amp; Medizin</div>
+        <div class="summary-item">📐 15,95 € für Chemie, Physik &amp; Mathe</div>
+        <div class="summary-item">📚 14,95 € für weitere Fächer</div>
+      </div>
+    </section>
+
+    <section class="card" id="beispiel">
+      <span class="pill">PDF-Auszug · Farbcodiert</span>
+      <h2 style="margin-top:10px;">So sieht ein Lernzettel aus</h2>
+      <div class="preview-banner">BIOLOGIE · SEITE 1/4 — Zellbiologie: Prokaryoten &amp; Eukaryoten</div>
+      <div class="grid-2">
+        <div class="subject-card mint">
+          <h3>Prokaryoten</h3>
+          <ul>
+            <li>Kein Zellkern</li>
+            <li>DNA frei (Nucleoid)</li>
+            <li>Bsp.: Bakterien</li>
+          </ul>
+        </div>
+        <div class="subject-card purple">
+          <h3>Eukaryoten</h3>
+          <ul>
+            <li>Echter Zellkern</li>
+            <li>Viele Organellen</li>
+            <li>Bsp.: Tier, Pflanze</li>
+          </ul>
+        </div>
+      </div>
+      <div class="callout tip">
+        <strong>💡 Merksatz:</strong> Prokaryoten sind „provisorisch“ (ohne Kern) – Eukaryoten haben einen „echten“ Zellkern.
+      </div>
+      <div class="callout warn">
+        <strong>⚠️ Klausur-Falle:</strong> Ribosomen sind in <strong>beiden</strong> Zelltypen vorhanden – nur die Größe (70S vs. 80S) unterscheidet sich.
+      </div>
+    </section>
+
+    <section class="card" id="anfrage">
+      <span class="pill">♥ Einfach &amp; direkt</span>
+      <h2 style="margin-top:10px;">Anfrage an deinlernzettel@gmx.de</h2>
+      <p>
+        Schreib mir gerne direkt – auch mit Foto deines Inhaltsverzeichnisses oder deiner Notizen.
+        Bitte gib in deiner E-Mail kurz folgende <strong>3 Punkte</strong> an:
+      </p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div><strong>Thema</strong> (worum geht es?)</div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div><strong>Gewünschte Seitenanzahl</strong></div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div><strong>Konkrete Vorstellungen, Wünsche etc.</strong> (worauf ich achten soll)</div>
+        </div>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="mailto:deinlernzettel@gmx.de?subject=Anfrage%20Lernzettel&body=1.%20Thema:%0A2.%20Gew%C3%BCnschte%20Seitenanzahl:%0A3.%20Vorstellungen%20%26%20W%C3%BCnsche:%0A">
+          E-Mail-Vorlage öffnen
+        </a>
+        <button class="btn btn-secondary" type="button" id="copyMailBtn">E-Mail kopieren</button>
+      </div>
+      <p id="copyFeedback" style="margin-top:8px; font-size:0.9rem;" aria-live="polite"></p>
+    </section>
+
+    <section class="card" id="rechtliches">
+      <h2>Konditionen &amp; Rechtliches</h2>
+      <details>
+        <summary>Zahlung &amp; Bearbeitungszeit</summary>
+        <p style="margin-top:8px;">
+          Zahlung per Vorkasse. Bearbeitungszeit ca. 5 Tage (Bestellungen bis 15 Uhr werden am selben Werktag eingeplant).
+        </p>
+      </details>
+      <details>
+        <summary>Impressum</summary>
+        <p style="margin-top:8px;">
+          Angaben gemäß § 5 DDG: Rukiye · Kontakt: deinlernzettel@gmx.de · Standort: Wesseling / Region Köln–Bonn.
+          (Bitte vor Veröffentlichung ggf. vollständige ladungsfähige Anschrift ergänzen.)
+        </p>
+      </details>
+      <details>
+        <summary>Datenschutz</summary>
+        <p style="margin-top:8px;">
+          Beim Versand einer E-Mail an deinlernzettel@gmx.de werden deine Angaben ausschließlich zur Bearbeitung deiner Anfrage verwendet.
+        </p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    Dein Lernzettel · deinlernzettel@gmx.de
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const drawer = document.getElementById('mobileDrawer');
+    menuBtn?.addEventListener('click', () => drawer.classList.toggle('open'));
+    drawer?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => drawer.classList.remove('open')));
+
+    const copyBtn = document.getElementById('copyMailBtn');
+    const feedback = document.getElementById('copyFeedback');
+    copyBtn?.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText('deinlernzettel@gmx.de');
+        feedback.textContent = 'E-Mail-Adresse deinlernzettel@gmx.de kopiert.';
+      } catch {
+        feedback.textContent = 'Adresse: deinlernzettel@gmx.de';
+      }
+    });
+  </script>
+</body>
+</html>
